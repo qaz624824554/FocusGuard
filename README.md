@@ -75,3 +75,5 @@ npm run build
 - 多个规则组独立生效，命中任一即触发拦截
 - 节假日判断通过外部 API 获取，每日缓存一次，API 不可达时降级为工作日
 - 明暗主题通过 CSS Variables + `prefers-color-scheme` 媒体查询实现
+
+![参考图](public/images/preview.png)
