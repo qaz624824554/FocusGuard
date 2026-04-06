@@ -7,14 +7,23 @@
 
     <main class="app-main">
       <FeatureToggle />
-      <RuleGroupManager />
+      <ImportExportManager @imported="onImported" />
+      <RuleGroupManager ref="ruleGroupManagerRef" />
     </main>
   </div>
 </template>
 
 <script setup>
+import { ref } from 'vue'
 import RuleGroupManager from './components/RuleGroupManager.vue'
 import FeatureToggle from './components/FeatureToggle.vue'
+import ImportExportManager from './components/ImportExportManager.vue'
+
+const ruleGroupManagerRef = ref(null)
+
+function onImported() {
+  ruleGroupManagerRef.value?.refreshGroups()
+}
 </script>
 
 <style scoped>

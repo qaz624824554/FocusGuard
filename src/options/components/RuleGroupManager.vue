@@ -119,6 +119,15 @@
         </ul>
       </div>
     </div>
+
+    <!-- 确认弹窗 -->
+    <ConfirmDialog
+      :visible="confirmVisible"
+      :title="confirmTitle"
+      :message="confirmMessage"
+      @confirm="onConfirm"
+      @cancel="onCancel"
+    />
   </div>
 </template>
 
@@ -135,9 +144,35 @@ import {
   removeTimeRuleFromGroup
 } from '../../storage/index.js'
 import { parseUrl, formatSiteDisplay } from '../../utils/domain.js'
+import ConfirmDialog from './ConfirmDialog.vue'
 
 const groups = ref([])
 const showAddGroup = ref(false)
+
+// 确认弹窗状态
+const confirmVisible = ref(false)
+const confirmTitle = ref('')
+const confirmMessage = ref('')
+let confirmCallback = null
+
+function showConfirm(title, message) {
+  return new Promise((resolve) => {
+    confirmTitle.value = title
+    confirmMessage.value = message
+    confirmCallback = resolve
+    confirmVisible.value = true
+  })
+}
+
+function onConfirm() {
+  confirmVisible.value = false
+  if (confirmCallback) confirmCallback(true)
+}
+
+function onCancel() {
+  confirmVisible.value = false
+  if (confirmCallback) confirmCallback(false)
+}
 const newGroupName = ref('')
 const newGroupDayType = ref('all')
 const addGroupError = ref('')
@@ -148,12 +183,19 @@ const siteErrors = reactive({})
 const timeInputs = reactive({})
 const timeErrors = reactive({})
 
-onMounted(async () => {
+async function refreshGroups() {
   groups.value = await getRuleGroups()
-  // 初始化每个规则组的时间输入
   for (const group of groups.value) {
-    timeInputs[group.id] = { start: '09:00', end: '12:00' }
+    if (!timeInputs[group.id]) {
+      timeInputs[group.id] = { start: '09:00', end: '12:00' }
+    }
   }
+}
+
+defineExpose({ refreshGroups })
+
+onMounted(() => {
+  refreshGroups()
 })
 
 function dayTypeLabel(type) {
@@ -191,6 +233,9 @@ async function handleAddGroup() {
 }
 
 async function handleRemoveGroup(groupId) {
+  const group = groups.value.find((g) => g.id === groupId)
+  const confirmed = await showConfirm('删除规则组', `确定要删除规则组「${group?.name}」吗？该操作不可恢复。`)
+  if (!confirmed) return
   await removeRuleGroup(groupId)
   groups.value = groups.value.filter((g) => g.id !== groupId)
 }
@@ -233,8 +278,11 @@ async function handleAddSite(groupId) {
 }
 
 async function handleRemoveSite(groupId, siteId) {
-  await removeSiteFromGroup(groupId, siteId)
   const group = groups.value.find((g) => g.id === groupId)
+  const site = group?.sites.find((s) => s.id === siteId)
+  const confirmed = await showConfirm('删除网站', `确定要删除屏蔽网站「${formatSite(site)}」吗？`)
+  if (!confirmed) return
+  await removeSiteFromGroup(groupId, siteId)
   if (group) {
     group.sites = group.sites.filter((s) => s.id !== siteId)
   }
@@ -264,8 +312,11 @@ async function handleAddTimeRule(groupId) {
 }
 
 async function handleRemoveTimeRule(groupId, ruleId) {
-  await removeTimeRuleFromGroup(groupId, ruleId)
   const group = groups.value.find((g) => g.id === groupId)
+  const rule = group?.timeRules.find((r) => r.id === ruleId)
+  const confirmed = await showConfirm('删除时间段', `确定要删除时间段「${rule?.startTime} — ${rule?.endTime}」吗？`)
+  if (!confirmed) return
+  await removeTimeRuleFromGroup(groupId, ruleId)
   if (group) {
     group.timeRules = group.timeRules.filter((r) => r.id !== ruleId)
   }

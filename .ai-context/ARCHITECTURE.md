@@ -27,8 +27,10 @@ FocusGuard/
 │   │   ├── main.js               # Vue 应用挂载
 │   │   ├── App.vue               # 根组件
 │   │   └── components/
-│   │       ├── RuleGroupManager.vue   # 规则组管理组件（含网站和时间段管理）
-│   │       └── FeatureToggle.vue      # 功能开关（含灵魂拷问）
+│   │       ├── RuleGroupManager.vue      # 规则组管理组件（含网站和时间段管理、删除二次确认）
+│   │       ├── ImportExportManager.vue  # 规则组导入/导出组件
+│   │       ├── ConfirmDialog.vue        # 通用确认弹窗组件
+│   │       └── FeatureToggle.vue        # 功能开关（含灵魂拷问）
 │   ├── blocked/
 │   │   ├── index.html            # 提醒页面入口
 │   │   ├── main.js               # Vue 应用挂载
@@ -56,6 +58,7 @@ FocusGuard/
   - `getRuleGroups()` / `addRuleGroup(name, dayType)` / `removeRuleGroup(groupId)` / `updateRuleGroup(groupId, updates)`
   - `addSiteToGroup(groupId, siteData)` / `removeSiteFromGroup(groupId, siteId)`
   - `addTimeRuleToGroup(groupId, startTime, endTime)` / `removeTimeRuleFromGroup(groupId, ruleId)`
+  - `importRuleGroups(newGroups, overwriteIds)` — 批量导入规则组，支持覆盖指定 ID 的已有规则组
   - `getSettings()` / `updateSettings(settings)`
 - **数据结构**：存储 ruleGroups 数组（每组含 sites 和 timeRules）、settings 对象
 
@@ -74,9 +77,19 @@ FocusGuard/
 
 ### 4. Options 页面 — 规则组管理（RuleGroupManager.vue）
 - **职责**：管理多个规则组，每个规则组内独立管理网站列表和时间段列表
-- **规则组操作**：创建（设置名称和生效日类型）、删除、修改生效日类型
-- **网站操作**：输入 URL 自动解析为域名+路径+参数，添加/删除
-- **时间段操作**：选择开始/结束时间，添加/删除
+- **规则组操作**：创建（设置名称和生效日类型）、删除（二次确认）、修改生效日类型
+- **网站操作**：输入 URL 自动解析为域名+路径+参数，添加/删除（二次确认）
+- **时间段操作**：选择开始/结束时间，添加/删除（二次确认）
+- **依赖**：ConfirmDialog.vue 通用确认弹窗组件
+
+### 4.1 Options 页面 — 导入/导出（ImportExportManager.vue）
+- **职责**：规则组的批量导入和导出
+- **导出**：弹窗多选规则组（含全选/取消全选），导出为 JSON 文件，文件名含年月日时分秒
+- **导入**：选择 JSON 文件 → 校验格式 → 检测重名冲突 → 用户选择覆盖/跳过 → 写入存储
+- **输出**：导入成功后通知父组件刷新规则组列表
+
+### 4.2 通用确认弹窗（ConfirmDialog.vue）
+- **职责**：通用的确认/取消弹窗，接收标题和内容，通过事件返回用户选择
 
 ### 5. Options 页面 — 功能开关（FeatureToggle.vue）
 - **职责**：显示当前开关状态，开启时一键切换，关闭时触发 3 次灵魂拷问

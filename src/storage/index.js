@@ -111,6 +111,26 @@ export async function removeTimeRuleFromGroup(groupId, ruleId) {
   await set(KEYS.RULE_GROUPS, groups)
 }
 
+// ===== 规则组导入 =====
+
+export async function importRuleGroups(newGroups, overwriteIds = []) {
+  const groups = await getRuleGroups()
+
+  // 先删除需要覆盖的规则组
+  const filtered = groups.filter((g) => !overwriteIds.includes(g.id))
+
+  // 为导入的规则组生成新 ID（除了覆盖的保留原 ID 用于识别，实际都生成新 ID）
+  const imported = newGroups.map((g) => ({
+    ...g,
+    id: Date.now().toString() + Math.random().toString(36).slice(2, 8),
+    createdAt: Date.now()
+  }))
+
+  const merged = [...filtered, ...imported]
+  await set(KEYS.RULE_GROUPS, merged)
+  return merged
+}
+
 // ===== 全局设置 =====
 
 export async function getSettings() {

@@ -9,6 +9,8 @@
 - **智能 URL 匹配**：支持域名匹配（含子域名）、路径匹配、查询参数匹配，精确控制屏蔽范围
 - **智能拦截与跳转**：屏蔽时段内自动拦截匹配网站（包括 F5 刷新），跳转至提醒页面
 - **倒计时提醒页面**：显示警醒文字和距离当前时间段结束的实时倒计时
+- **规则组导入/导出**：支持将选定规则组导出为 JSON 文件（全选/多选），导入时自动检测重名冲突，可选择覆盖或跳过
+- **删除二次确认**：删除规则组、网站、时间段前弹出确认弹窗，防止误操作
 - **灵魂拷问开关**：关闭功能需通过 3 次确认，每次需输入"我知道了"，防止冲动关闭
 - **明暗主题**：自动跟随系统主题切换
 
@@ -25,7 +27,7 @@ FocusGuard/
 ├── src/
 │   ├── background/           # Service Worker（拦截逻辑）
 │   ├── options/              # 设置页面（独立标签页）
-│   │   └── components/       # Vue 组件（RuleGroupManager、FeatureToggle）
+│   │   └── components/       # Vue 组件（RuleGroupManager、ImportExportManager、ConfirmDialog、FeatureToggle）
 │   ├── blocked/              # 提醒页面（倒计时）
 │   ├── storage/              # 数据存储封装
 │   ├── utils/                # 工具函数（URL 解析、节假日判断）
