@@ -1,8 +1,7 @@
-// chrome.storage.local 封装，提供黑名单/时间段/设置的 CRUD API
+// chrome.storage.local 封装，提供规则组和全局设置的 CRUD API
 
 const KEYS = {
-  BLOCKED_SITES: 'blockedSites',
-  TIME_RULES: 'timeRules',
+  RULE_GROUPS: 'ruleGroups',
   SETTINGS: 'settings'
 }
 
@@ -26,52 +25,90 @@ function set(key, value) {
   })
 }
 
-// ===== 黑名单网站 =====
+// ===== 规则组 =====
 
-export async function getBlockedSites() {
-  return get(KEYS.BLOCKED_SITES, [])
+export async function getRuleGroups() {
+  return get(KEYS.RULE_GROUPS, [])
 }
 
-export async function addBlockedSite(url) {
-  const sites = await getBlockedSites()
-  const site = {
+export async function addRuleGroup(name, dayType = 'all') {
+  const groups = await getRuleGroups()
+  const group = {
     id: Date.now().toString(),
-    url,
+    name,
+    dayType,
+    sites: [],
+    timeRules: [],
     createdAt: Date.now()
   }
-  sites.push(site)
-  await set(KEYS.BLOCKED_SITES, sites)
+  groups.push(group)
+  await set(KEYS.RULE_GROUPS, groups)
+  return group
+}
+
+export async function removeRuleGroup(groupId) {
+  const groups = await getRuleGroups()
+  const filtered = groups.filter((g) => g.id !== groupId)
+  await set(KEYS.RULE_GROUPS, filtered)
+}
+
+export async function updateRuleGroup(groupId, updates) {
+  const groups = await getRuleGroups()
+  const index = groups.findIndex((g) => g.id === groupId)
+  if (index === -1) return null
+  groups[index] = { ...groups[index], ...updates }
+  await set(KEYS.RULE_GROUPS, groups)
+  return groups[index]
+}
+
+// ===== 规则组内的网站管理 =====
+
+export async function addSiteToGroup(groupId, siteData) {
+  const groups = await getRuleGroups()
+  const group = groups.find((g) => g.id === groupId)
+  if (!group) return null
+  const site = {
+    id: Date.now().toString(),
+    domain: siteData.domain,
+    path: siteData.path || '',
+    params: siteData.params || {},
+    createdAt: Date.now()
+  }
+  group.sites.push(site)
+  await set(KEYS.RULE_GROUPS, groups)
   return site
 }
 
-export async function removeBlockedSite(id) {
-  const sites = await getBlockedSites()
-  const filtered = sites.filter((s) => s.id !== id)
-  await set(KEYS.BLOCKED_SITES, filtered)
+export async function removeSiteFromGroup(groupId, siteId) {
+  const groups = await getRuleGroups()
+  const group = groups.find((g) => g.id === groupId)
+  if (!group) return
+  group.sites = group.sites.filter((s) => s.id !== siteId)
+  await set(KEYS.RULE_GROUPS, groups)
 }
 
-// ===== 屏蔽时间段 =====
+// ===== 规则组内的时间段管理 =====
 
-export async function getTimeRules() {
-  return get(KEYS.TIME_RULES, [])
-}
-
-export async function addTimeRule(startTime, endTime) {
-  const rules = await getTimeRules()
+export async function addTimeRuleToGroup(groupId, startTime, endTime) {
+  const groups = await getRuleGroups()
+  const group = groups.find((g) => g.id === groupId)
+  if (!group) return null
   const rule = {
     id: Date.now().toString(),
     startTime,
     endTime
   }
-  rules.push(rule)
-  await set(KEYS.TIME_RULES, rules)
+  group.timeRules.push(rule)
+  await set(KEYS.RULE_GROUPS, groups)
   return rule
 }
 
-export async function removeTimeRule(id) {
-  const rules = await getTimeRules()
-  const filtered = rules.filter((r) => r.id !== id)
-  await set(KEYS.TIME_RULES, filtered)
+export async function removeTimeRuleFromGroup(groupId, ruleId) {
+  const groups = await getRuleGroups()
+  const group = groups.find((g) => g.id === groupId)
+  if (!group) return
+  group.timeRules = group.timeRules.filter((r) => r.id !== ruleId)
+  await set(KEYS.RULE_GROUPS, groups)
 }
 
 // ===== 全局设置 =====

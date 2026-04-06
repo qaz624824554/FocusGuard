@@ -7,15 +7,13 @@
 
     <main class="app-main">
       <FeatureToggle />
-      <BlacklistManager />
-      <TimeRuleManager />
+      <RuleGroupManager />
     </main>
   </div>
 </template>
 
 <script setup>
-import BlacklistManager from './components/BlacklistManager.vue'
-import TimeRuleManager from './components/TimeRuleManager.vue'
+import RuleGroupManager from './components/RuleGroupManager.vue'
 import FeatureToggle from './components/FeatureToggle.vue'
 </script>
 

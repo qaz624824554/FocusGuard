@@ -20,6 +20,9 @@
     "storage",
     "tabs"
   ],
+  "host_permissions": [
+    "http://api.haoshenqi.top/*"
+  ],
   "web_accessible_resources": [
     {
       "resources": ["src/blocked/index.html"],
